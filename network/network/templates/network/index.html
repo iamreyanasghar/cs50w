@@ -1,37 +1,81 @@
 {% extends "network/layout.html" %}
+{% load static %}
 
 {% block body %}
-
-
 <div class="all_posts">
-   <!-- Flex wrapper to align heading and button -->
-   <div class="header-container">
-      <h2>All Posts:</h2>
+    <div class="header-container">
+        <h2>All Posts:</h2>
 
-      {% if user.is_authenticated %}   
-          <a href="{% url 'new_post' %}" class="button-link">New Post</a>
-      {% endif %}
+        {% if user.is_authenticated %}
+            <a href="{% url 'new_post' %}" class="button-link">New Post</a>
+        {% endif %}
+    </div>
+   
+    {% for post in pg_obj %}
+        <div class="post">
+            <div class="post-content">
+                <h4 class="post_content">
+                    <a href="{% url 'profile' post.user.id %}">{{ post.user }}</a>
+                </h4>
+                <h6 class="post_content">{{ post.content }}</h6>
+                <p class="card-text text-muted small post_content">{{ post.date }}</p>
+                <p class="likes-count">Likes: {{ post.likes_received.count }}</p>
+            </div>
 
-   </div>
+            {% if user.is_authenticated %}
+                {% if user == post.user %}
+                    <a class="btn btn-sm btn-outline-primary" href="{% url 'edit_post' post.id %}">Edit</a>
+                {% else %}
+                    {% if post.id in liked_post_ids %}
+                        <button type="button" class="like-btn" data-post-id="{{ post.id }}" data-liked="true">Unlike</button>
+                    {% else %}
+                        <button type="button" class="like-btn" data-post-id="{{ post.id }}" data-liked="false">Like</button>
+                    {% endif %}
+                {% endif %}
+            {% endif %}
+        </div>
+    {% endfor %}
 
-   {% for post in posts %}
-      <div class="post">
+    {% if pg_obj.has_other_pages %}
+    <nav aria-label="Page navigation" class="mt-4">
+        <ul class="pagination justify-content-center">
+            
+            {% if pg_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ pg_obj.previous_page_number }}">Previous</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">Previous</span>
+                </li>
+            {% endif %}
 
-	  <div class="post-content">
-             <h4 class="post_content"><a href="{% url 'profile' post.user.id %}">{{post.user}}</a></h4>
-             <h6 class="post_content">{{post.content}}</h6>
-             <p class="card-text text-muted small post_content">{{post.date}}</p>
-	 </div>
-	
-         {% if user.is_authenticated %}
-             {% if user == post.user %}
-                  <a id="edit" href="{% url 'edit_post' post.id %}">Edit</a>
-	     {% endif %}
-	 {% endif %}
+            {% for num in pg_obj.paginator.page_range %}
+                {% if pg_obj.number == num %}
+                    <li class="page-item active" aria-current="page">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                    </li>
+                {% endif %}
+            {% endfor %}
 
-      </div>
-   {% endfor %}
+            {% if pg_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ pg_obj.next_page_number }}">Next</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">Next</span>
+                </li>
+            {% endif %}
+
+        </ul>
+    </nav>
+    {% endif %}
 </div>
 
-
+<script src="{% static 'network/index.js' %}"></script>
 {% endblock %}

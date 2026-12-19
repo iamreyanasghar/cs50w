@@ -7,7 +7,7 @@
 </div>
 
 <div class="all_posts">
-   {% for post in posts %}
+   {% for post in pg_obj %}
       <div class="post">
 	 <div class="post-content">
          	<h4 class="post_content"><a href="{% url 'profile' post.user.id %}">{{post.user}}</a></h4>
@@ -18,5 +18,44 @@
    {% endfor %}
 </div>
 
+  {% if pg_obj.has_other_pages %}
+    <nav aria-label="Page navigation" class="mt-4">
+        <ul class="pagination justify-content-center">
+
+            {% if pg_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ pg_obj.previous_page_number }}">Previous</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">Previous</span>
+                </li>
+            {% endif %}
+
+            {% for num in pg_obj.paginator.page_range %}
+                {% if pg_obj.number == num %}
+                    <li class="page-item active" aria-current="page">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+
+            {% if pg_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ pg_obj.next_page_number }}">Next</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">Next</span>
+                </li>
+            {% endif %}
+
+        </ul>
+    </nav>
+  {% endif %}
 
 {% endblock %}

@@ -1,21 +1,37 @@
 from django.contrib.auth import authenticate, login, logout
-from django.http import HttpResponse, HttpResponseRedirect
+from django.http import HttpResponse, HttpResponseRedirect, JsonResponse
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
+from django.core.paginator import Paginator
 from django.db import IntegrityError
 from django.contrib import messages
 from django.urls import reverse
 from django.contrib.auth.models import User
+import json
 
+from .models import User, Post, Follow, Like
 
-from .models import User, Post, Follow
+from django.views.decorators.csrf import ensure_csrf_cookie
 
-
+@ensure_csrf_cookie
 def index(request):
-    posts = Post.objects.all().order_by("id").reverse()
+    posts = Post.objects.all().order_by("-id")
+
+    if request.user.is_authenticated:
+        liked_post_ids = set(
+            Like.objects.filter(liker=request.user).values_list("liked_id", flat=True)
+        )
+    else:
+        liked_post_ids = set()
+
+    paginator = Paginator(posts, 10)
+    pg_no = request.GET.get('page')
+    pg_obj = paginator.get_page(pg_no)
 
     return render(request, "network/index.html", {
-        "posts": posts
+        "posts": posts,
+        "liked_post_ids": liked_post_ids,
+        "pg_obj": pg_obj
     })
 
 
@@ -98,24 +114,28 @@ def new_post(request):
 
 @login_required
 def edit_post(request, id):
-    post = Post.objects.get(id=id)
+    post = get_object_or_404(Post, id=id)
+
+    # Block unauthorized users from opening or submitting via URL
+    if post.user != request.user:
+        messages.error(request, "You are not authorized to edit this post.")
+        return HttpResponseRedirect(reverse("index"))
 
     if request.method == "POST":
-        new = request.POST["new_post"]
-        user = request.user
+        new = request.POST.get("new_post", "").strip()
 
-        if post:
+        if new:
             post.content = new
-
             post.save()
             messages.success(request, "Post edited successfully!")
-
+            return HttpResponseRedirect(reverse("index"))
         else:
-            message.error(request, "Missing Required Fields! Please fill in all required fields.")
+            messages.error(request, "Post content cannot be empty.")
 
-    return render(request, "network/edit_post.html",{
+    return render(request, "network/edit_post.html", {
         "post": post
     })
+
 
 
 def profile(request, id):
@@ -133,13 +153,18 @@ def profile(request, id):
     else:
         is_following = False
 
+    paginator = Paginator(posts, 10)
+    pg_no = request.GET.get('page')
+    pg_obj = paginator.get_page(pg_no)
+
     return render(request, "network/profile.html", {
             "posts": posts,
             "following": following,
             "followers": followers,
             "user_profile": user,
             "isFollowing": is_following,
-            "current": current_user
+            "current": current_user,
+            "pg_obj": pg_obj
         })
 
 
@@ -181,6 +206,35 @@ def following(request, id):
     # negative sign does the work of arranging in descending order instead of default ascending
     posts = Post.objects.filter(user__in=ids).order_by("-id")   
 
+    paginator = Paginator(posts, 10)
+    pg_no = request.GET.get('page')
+    pg_obj = paginator.get_page(pg_no)
+
     return render(request, "network/following.html", {
-        "posts": posts
+        "posts": posts,
+        "pg_obj": pg_obj
     })
+
+@login_required
+def like(request, id):
+    if request.method == "POST":
+        post = get_object_or_404(Post, id=id)
+        Like.objects.get_or_create(liker=request.user, liked=post)
+        return JsonResponse({
+            "message": "Post liked successfully!",
+            "likes_count": post.likes_received.count()
+        }, status=200)
+    return JsonResponse({"error": "POST request required."}, status=400)
+
+
+@login_required
+def unlike(request, id):
+    if request.method == "POST":
+        post = get_object_or_404(Post, id=id)
+        Like.objects.filter(liker=request.user, liked=post).delete()
+        return JsonResponse({
+            "message": "Post unliked successfully!",
+            "likes_count": post.likes_received.count()
+        }, status=200)
+    return JsonResponse({"error": "POST request required."}, status=400)
+
