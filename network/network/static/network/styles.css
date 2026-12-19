@@ -6,7 +6,10 @@
 }
 
 #submit_post {
-   margin-top: 0.5%;
+	/* margin-top: 0.5%; */
+	height: 38px;
+	width: 75px;
+	margin-left: 1%;
 }
 
 h2 {
@@ -95,6 +98,7 @@ button:hover {
 
 #edit {
    text-decoration: none;
+   color: white;
 }
 
 .post-content h4,
@@ -103,3 +107,12 @@ button:hover {
    margin-top: 0;
    margin-bottom: 8px;
 }
+
+
+.btn-group-sm > .btn, .btn-sm {
+	padding: 0.25rem 1.75rem;
+	font-size: 1rem;
+	line-height: 1.5;
+	border-radius: .2rem;
+}
+
