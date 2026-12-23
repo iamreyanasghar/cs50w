@@ -13,14 +13,22 @@ class Listing(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="listings")
     title = models.CharField(max_length=64)
     price = models.DecimalField(max_digits=10, decimal_places=2)
-    starting_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    starting_price = models.DecimalField(
+        max_digits=10, decimal_places=2, null=True, blank=True
+    )
     created = models.DateTimeField(auto_now_add=True)
     description = models.TextField()
     image = models.ImageField(upload_to="listing_images/", blank=True, null=True)
     active = models.BooleanField(default=True)
     category = models.CharField(max_length=64, blank=True, null=True)
-    winner = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="won_listings")
-    
+    winner = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="won_listings",
+    )
+
     def __str__(self):
         return f"{self.title} - ${self.price}"
 
@@ -36,7 +44,9 @@ class Bid(models.Model):
 
 
 class Comment(models.Model):
-    listing = models.ForeignKey(Listing, on_delete=models.CASCADE, related_name="comments")
+    listing = models.ForeignKey(
+        Listing, on_delete=models.CASCADE, related_name="comments"
+    )
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="comments")
     comment = models.CharField(max_length=150)
     time = models.DateTimeField(auto_now_add=True)

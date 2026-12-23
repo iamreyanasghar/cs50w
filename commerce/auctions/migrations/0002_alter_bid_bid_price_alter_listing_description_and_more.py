@@ -6,23 +6,23 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('auctions', '0001_initial'),
+        ("auctions", "0001_initial"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='bid',
-            name='bid_price',
+            model_name="bid",
+            name="bid_price",
             field=models.DecimalField(decimal_places=2, max_digits=10),
         ),
         migrations.AlterField(
-            model_name='listing',
-            name='description',
+            model_name="listing",
+            name="description",
             field=models.TextField(),
         ),
         migrations.AlterField(
-            model_name='listing',
-            name='price',
+            model_name="listing",
+            name="price",
             field=models.DecimalField(decimal_places=2, max_digits=10),
         ),
     ]

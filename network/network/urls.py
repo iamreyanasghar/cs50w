@@ -1,4 +1,3 @@
-
 from django.urls import path
 
 from . import views
@@ -15,5 +14,5 @@ urlpatterns = [
     path("unfollow/<int:id>", views.unfollow, name="unfollow"),
     path("following/<int:id>", views.following, name="following"),
     path("like/<int:id>", views.like, name="like"),
-    path("unlike/<int:id>", views.unlike, name="unlike")
+    path("unlike/<int:id>", views.unlike, name="unlike"),
 ]

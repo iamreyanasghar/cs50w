@@ -24,7 +24,7 @@ class Follow(models.Model):
     )
 
     class Meta:
-        unique_together = ('follower', 'followed')
+        unique_together = ("follower", "followed")
 
     def __str__(self):
         return f"The user {self.follower} followed {self.followed}"
@@ -40,7 +40,7 @@ class Like(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        unique_together = ('liker', 'liked')
+        unique_together = ("liker", "liked")
 
     def __str__(self):
         return f"{self.liker.username} liked {self.liked.id}"

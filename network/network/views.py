@@ -13,6 +13,7 @@ from .models import User, Post, Follow, Like
 
 from django.views.decorators.csrf import ensure_csrf_cookie
 
+
 @ensure_csrf_cookie
 def index(request):
     posts = Post.objects.all().order_by("-id")
@@ -25,14 +26,14 @@ def index(request):
         liked_post_ids = set()
 
     paginator = Paginator(posts, 10)
-    pg_no = request.GET.get('page')
+    pg_no = request.GET.get("page")
     pg_obj = paginator.get_page(pg_no)
 
-    return render(request, "network/index.html", {
-        "posts": posts,
-        "liked_post_ids": liked_post_ids,
-        "pg_obj": pg_obj
-    })
+    return render(
+        request,
+        "network/index.html",
+        {"posts": posts, "liked_post_ids": liked_post_ids, "pg_obj": pg_obj},
+    )
 
 
 def login_view(request):
@@ -48,9 +49,11 @@ def login_view(request):
             login(request, user)
             return HttpResponseRedirect(reverse("index"))
         else:
-            return render(request, "network/login.html", {
-                "message": "Invalid username and/or password."
-            })
+            return render(
+                request,
+                "network/login.html",
+                {"message": "Invalid username and/or password."},
+            )
     else:
         return render(request, "network/login.html")
 
@@ -69,18 +72,18 @@ def register(request):
         password = request.POST["password"]
         confirmation = request.POST["confirmation"]
         if password != confirmation:
-            return render(request, "network/register.html", {
-                "message": "Passwords must match."
-            })
+            return render(
+                request, "network/register.html", {"message": "Passwords must match."}
+            )
 
         # Attempt to create new user
         try:
             user = User.objects.create_user(username, email, password)
             user.save()
         except IntegrityError:
-            return render(request, "network/register.html", {
-                "message": "Username already taken."
-            })
+            return render(
+                request, "network/register.html", {"message": "Username already taken."}
+            )
         login(request, user)
         return HttpResponseRedirect(reverse("index"))
     else:
@@ -97,18 +100,17 @@ def new_post(request):
 
         # verify if user enter all required data
         if post:
-            post = Post(
-                content=post,
-                user=user
-            )
+            post = Post(content=post, user=user)
 
             post.save()
             messages.success(request, "Post posted successfully!")
-            return redirect('index')
+            return redirect("index")
 
         else:
-            messages.error(request, "Missing Required Fields! Please fill in all required fields.")
-    
+            messages.error(
+                request, "Missing Required Fields! Please fill in all required fields."
+            )
+
     return render(request, "network/new_post.html")
 
 
@@ -132,15 +134,12 @@ def edit_post(request, id):
         else:
             messages.error(request, "Post content cannot be empty.")
 
-    return render(request, "network/edit_post.html", {
-        "post": post
-    })
-
+    return render(request, "network/edit_post.html", {"post": post})
 
 
 def profile(request, id):
     user = User.objects.get(id=id)
-    posts =  Post.objects.filter(user=user).order_by("id").reverse()
+    posts = Post.objects.filter(user=user).order_by("id").reverse()
 
     following = Follow.objects.filter(follower=user)
     followers = Follow.objects.filter(followed=user)
@@ -154,35 +153,37 @@ def profile(request, id):
         is_following = False
 
     paginator = Paginator(posts, 10)
-    pg_no = request.GET.get('page')
+    pg_no = request.GET.get("page")
     pg_obj = paginator.get_page(pg_no)
 
-    return render(request, "network/profile.html", {
+    return render(
+        request,
+        "network/profile.html",
+        {
             "posts": posts,
             "following": following,
             "followers": followers,
             "user_profile": user,
             "isFollowing": is_following,
             "current": current_user,
-            "pg_obj": pg_obj
-        })
-
+            "pg_obj": pg_obj,
+        },
+    )
 
 
 def follow(request, id):
     user_to_follow = get_object_or_404(User, id=id)
     current_user = request.user
 
-    print(f"id: {id}, current_user: {current_user.id}, user_to_follow: {user_to_follow.id}")
-
-    follow_relation = Follow(
-        follower=current_user,
-        followed=user_to_follow
+    print(
+        f"id: {id}, current_user: {current_user.id}, user_to_follow: {user_to_follow.id}"
     )
+
+    follow_relation = Follow(follower=current_user, followed=user_to_follow)
 
     follow_relation.save()
 
-    return redirect('profile', id=id)
+    return redirect("profile", id=id)
 
 
 def unfollow(request, id):
@@ -190,11 +191,11 @@ def unfollow(request, id):
     current_user = request.user
 
     Follow.objects.filter(
-        follower__id=current_user.id, 
-        followed__id=user_to_unfollow.id
+        follower__id=current_user.id, followed__id=user_to_unfollow.id
     ).delete()
-                                
-    return redirect('profile', id=id)
+
+    return redirect("profile", id=id)
+
 
 @login_required
 def following(request, id):
@@ -202,28 +203,29 @@ def following(request, id):
     following = Follow.objects.filter(follower=user)
 
     ids = list(following.values_list("followed", flat=True))
-    
+
     # negative sign does the work of arranging in descending order instead of default ascending
-    posts = Post.objects.filter(user__in=ids).order_by("-id")   
+    posts = Post.objects.filter(user__in=ids).order_by("-id")
 
     paginator = Paginator(posts, 10)
-    pg_no = request.GET.get('page')
+    pg_no = request.GET.get("page")
     pg_obj = paginator.get_page(pg_no)
 
-    return render(request, "network/following.html", {
-        "posts": posts,
-        "pg_obj": pg_obj
-    })
+    return render(request, "network/following.html", {"posts": posts, "pg_obj": pg_obj})
+
 
 @login_required
 def like(request, id):
     if request.method == "POST":
         post = get_object_or_404(Post, id=id)
         Like.objects.get_or_create(liker=request.user, liked=post)
-        return JsonResponse({
-            "message": "Post liked successfully!",
-            "likes_count": post.likes_received.count()
-        }, status=200)
+        return JsonResponse(
+            {
+                "message": "Post liked successfully!",
+                "likes_count": post.likes_received.count(),
+            },
+            status=200,
+        )
     return JsonResponse({"error": "POST request required."}, status=400)
 
 
@@ -232,9 +234,11 @@ def unlike(request, id):
     if request.method == "POST":
         post = get_object_or_404(Post, id=id)
         Like.objects.filter(liker=request.user, liked=post).delete()
-        return JsonResponse({
-            "message": "Post unliked successfully!",
-            "likes_count": post.likes_received.count()
-        }, status=200)
+        return JsonResponse(
+            {
+                "message": "Post unliked successfully!",
+                "likes_count": post.likes_received.count(),
+            },
+            status=200,
+        )
     return JsonResponse({"error": "POST request required."}, status=400)
-
