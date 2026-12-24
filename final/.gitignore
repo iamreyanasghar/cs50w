@@ -1,5 +1,36 @@
-venv/
-__pycache__/
-*.pyc
-db.sqlite3
+# Environments & Secrets
 .env
+.env.*
+local_settings.py
+
+# Virtual Environments
+venv/
+.venv/
+env/
+ENV/
+
+# Django & Databases
+*.sqlite3
+*.db
+*.log
+media/
+staticfiles/
+
+# Python Bytecode & Cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Testing & Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# IDEs & OS Files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
