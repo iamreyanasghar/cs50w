@@ -6,7 +6,7 @@ from django.http import HttpResponseRedirect
 from django.shortcuts import render
 from django.urls import reverse
 
-
+from .models import Transaction
 
 def index(request):
     return render(request, 'tracker/index.html')
@@ -62,3 +62,36 @@ def register_view(request):
 
     return render(request, "tracker/register.html")
 
+
+@login_required
+def add_view(request):
+    if request.method == "POST":
+        username = request.user
+        title = request.POST.get("title")
+        transaction_type = request.POST.get("type")
+        category = request.POST.get("category")
+        description = request.POST.get("description")
+        amount = request.POST.get("amount")
+
+        transaction = Transaction(
+            user=username,
+            title=title,
+            transaction_type=transaction_type,
+            category=category,
+            amount=amount
+        )
+
+        if description:
+            transaction.description = description
+
+        transaction.save()
+        return HttpResponseRedirect(reverse("index"))
+
+    return render(request, "tracker/add.html")
+
+
+@login_required
+def profile(request):
+    return render(request, "tracker/profile.html", {
+            request.user: "user"
+        })
